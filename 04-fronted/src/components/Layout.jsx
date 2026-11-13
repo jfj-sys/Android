@@ -3,7 +3,7 @@ import { Link, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 function Layout() {
-    const { token, logout } = useAuth(); // 从全局状态获取 token 和 logout 函数
+    const { token, user, logout } = useAuth(); // 从全局状态获取 token、user 和 logout 函数
     const navigate = useNavigate();
 
     const handleLogout = () => {
@@ -17,8 +17,11 @@ function Layout() {
                 <Link to="/" style={{ marginRight: '1rem' }}>主页</Link>
 
                 {token ? (
-                    // 已登录：只显示退出登录按钮，不显示登录/注册
-                    <button onClick={handleLogout}>退出登录</button>
+                    // 已登录：显示用户名和退出登录按钮
+                    <>
+                        <span style={{ marginRight: '1rem' }}>{user?.username || user?.email}</span>
+                        <button onClick={handleLogout}>退出登录</button>
+                    </>
                 ) : (
                     // 未登录：显示登录和注册链接
                     <>

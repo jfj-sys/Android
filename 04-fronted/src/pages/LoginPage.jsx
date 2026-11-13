@@ -16,7 +16,7 @@ function LoginPage() {
         e.preventDefault();
         try {
             const response = await apiClient.post('/users/login', { email, password });
-            login(response.data.token); // 调用Context的login函数来更新全局token
+            login(response.data.token, { username: response.data.username, email: response.data.email }); // 更新token和用户信息
             navigate('/'); // 登录成功后跳转到主页
         } catch (err) {
             console.error('登录失败:', err.response?.data || err.message); // 错误处理

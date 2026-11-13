@@ -11,9 +11,18 @@
   },
   "dependencies": {
     "axios": "^1.20.0",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
-    "react-router-dom": "^7.18.4"
+    "dompurify": "^3.4.17",
+    "mermaid": "^12.2.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-katex": "^3.1.0",
+    "react-markdown": "^10.1.0",
+    "react-media-recorder": "^1.7.2",
+    "react-quill": "^2.0.0",
+    "react-router-dom": "^7.18.4",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

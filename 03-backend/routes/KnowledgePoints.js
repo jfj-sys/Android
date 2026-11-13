@@ -3,6 +3,32 @@ const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth'); // 引入认证中间件
 const KnowledgePoint = require('../models/KnowledgePoints');
+const sanitizeHtml = require('sanitize-html');
+
+// 入库前清洗内容：删除 script/style 及其内容、删除 img 等 HTML 标签，只保留纯文本/Markdown
+function sanitizeContent(input) {
+    if (typeof input !== 'string') return input;
+
+    // 先保护围栏代码块（```...```），避免其中的箭头（如 mermaid 的 -->）或代码被转义/误删
+    const codeBlocks = [];
+    const withPlaceholders = input.replace(/```[\s\S]*?```/g, (block) => {
+        const i = codeBlocks.length;
+        codeBlocks.push(block);
+        return `__CODE_BLOCK_${i}__`;
+    });
+
+    let cleaned = sanitizeHtml(withPlaceholders, {
+        allowedTags: [],              // 不允许任何 HTML 标签
+        allowedAttributes: {},        // 不允许任何属性
+        disallowedTagsMode: 'discard', // 删除不允许的标签，保留其文本内容
+        // script/style 默认在 nonTextTags 中，内容会被整体删除
+    });
+
+    // 还原代码块
+    cleaned = cleaned.replace(/__CODE_BLOCK_(\d+)__/g, (match, i) => codeBlocks[parseInt(i, 10)]);
+
+    return cleaned;
+}
 
 // @route   POST /api/knowledge-points
 // @desc    创建一个新的知识点
@@ -11,8 +37,8 @@ router.post('/', auth, async (req, res) => { // 在这里使用auth中间件
     try {
         const { title, content } = req.body;
         const newKp = new KnowledgePoint({
-            title,
-            content,
+            title: sanitizeContent(title),
+            content: sanitizeContent(content),
             user: req.user.id // 从auth中间件附加的req.user中获取用户ID
         });
         const kp = await newKp.save();
@@ -71,7 +97,7 @@ router.put('/:id', auth, async (req, res) => {
         const { title, content, status, reviewList } = req.body;
         kp = await KnowledgePoint.findByIdAndUpdate(
             req.params.id,
-            { $set: { title, content, status, reviewList } },
+            { $set: { title: sanitizeContent(title), content: sanitizeContent(content), status, reviewList } },
             { new: true } // 返回更新后的文档
         );
         res.json(kp);
@@ -91,7 +117,7 @@ router.delete('/:id', auth, async (req, res) => {
         if (kp.user.toString() !== req.user.id) {
             return res.status(401).json({ msg: 'Not authorized' });
         }
-        await KnowledgePoint.findByIdAndRemove(req.params.id);
+        await KnowledgePoint.findByIdAndDelete(req.params.id);
         res.json({ msg: 'Knowledge point removed' });
     } catch (err) {
         console.error(err.message);

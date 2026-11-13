@@ -94,7 +94,7 @@ router.post('/login', async (req, res) => {
             { expiresIn: '5h' },
             (err, token) => {
                 if (err) throw err;
-                res.json({ token });
+                res.json({ token, username: user.username, email: user.email });
             }
         );
 
