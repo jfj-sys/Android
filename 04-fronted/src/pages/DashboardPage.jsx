@@ -88,7 +88,9 @@ function DashboardPage() {
                                     <button>编辑</button>
                                 </Link>
                                 <button onClick={() => handleDelete(kp._id)} style={{ marginLeft: '10px', background: 'red' }}>删除</button>
-                                <Link to={`/feynman/${kp._id}`}>开始复述</Link>。
+                                <Link to={`/feynman/${kp._id}`}>开始复述</Link>
+                                <Link to={`/quiz/${kp._id}`}>开始测试</Link>
+
                                 <div className="markdown-content" style={{ background: '#f9f9f9', padding: '10px', borderRadius: '5px' }}>
                                     <ReactMarkdown
                                         remarkPlugins={[remarkGfm, remarkMath]}

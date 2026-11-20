@@ -8,6 +8,7 @@ import ProtectedRoute from './components/ProtectedRoute'; // 引入
 // src/App.jsx
 import KnowledgePointFormPage from './pages/KnowledgePointFormPage';
 import FeynmanRecordPage from './pages/FeynmanRecordPage';
+import QuizPage from './pages/QuizPage';
 
 
 function App() {
@@ -18,7 +19,7 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/feynman/:id" element={<FeynmanRecordPage />} />
-
+        <Route path="/quiz/:id" element={<QuizPage />} />
         {/* 受保护的路由 */}
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<DashboardPage />} />

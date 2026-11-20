@@ -10,6 +10,8 @@ function FeynmanRecordPage() {
     const [transcribedText, setTranscribedText] = useState('');
     const [isUploading, setIsUploading] = useState(false);
     const [error, setError] = useState('');
+    const [aiFeedback, setAiFeedback] = useState(null);
+    const [isEvaluating, setIsEvaluating] = useState(false);
 
     useEffect(() => {
         const fetchKpTitle = async () => {
@@ -23,6 +25,29 @@ function FeynmanRecordPage() {
         fetchKpTitle();
     }, [id]);
 
+    // 新增一个函数来处理AI评价
+    const getAiEvaluation = async (transcribed) => {
+        setIsEvaluating(true);
+        setAiFeedback(null);
+        try {
+            // 获取原始知识点内容
+            const kpResponse = await apiClient.get(`/knowledge-points/${id}`);
+            const originalContent = kpResponse.data.content;
+
+            const feedbackResponse = await apiClient.post('/audio/evaluate', {
+                originalContent: originalContent,
+                transcribedText: transcribed
+            });
+
+            setAiFeedback(feedbackResponse.data);
+
+        } catch (error) {
+            console.error('获取AI评价失败', error);
+        } finally {
+            setIsEvaluating(false);
+        }
+    };
+
     const uploadAudio = async (wavBlob) => {
         setIsUploading(true);
         setTranscribedText('');
@@ -32,14 +57,21 @@ function FeynmanRecordPage() {
             const formData = new FormData();
             formData.append('audio', audioFile);
             const response = await apiClient.post('/audio/transcribe', formData);
-            setTranscribedText(response.data.result);
+            if (response.data.result) {
+                setTranscribedText(response.data.result);
+                // 触发AI评价
+                getAiEvaluation(response.data.result);
+            }
         } catch (err) {
             console.error('上传或转录失败', err);
             setError(err.response?.data?.msg || '转录失败，请重试。');
         } finally {
             setIsUploading(false);
         }
+        
     };
+
+   
 
     const { status, startRecording, stopRecording } = useWavRecorder({ onStop: uploadAudio });
 
@@ -60,6 +92,38 @@ function FeynmanRecordPage() {
             <div style={{ border: '1px solid #ccc', padding: '1rem', minHeight: '100px' }}>
                 {transcribedText}
             </div>
+
+            <hr />
+            <h2>AI 教练反馈:</h2>
+            {isEvaluating && <p>AI教练正在批阅您的答卷...</p>}
+            {aiFeedback && (
+                <div className="ai-feedback" style={{ display: 'flex', gap: '2rem' }}>
+                    <div style={{ flex: 1 }}>
+                        <h3>AI 润色后的文本</h3>
+                        <p style={{ background: '#eef', padding: '1rem' }}>{aiFeedback.polishedText}</p>
+
+                        <h3>综合评价</h3>
+                        <p>{aiFeedback.evaluation}</p>
+
+                        <h3>优点 👍</h3>
+                        <ul>
+                            {aiFeedback.strengths.map((item, index) => <li key={index}>{item}</li>)}
+                        </ul>
+
+                        <h3>待改进 👇</h3>
+                        <ul>
+                            {aiFeedback.weaknesses.map((item, index) => <li key={index}>{item}</li>)}
+                        </ul>
+                    </div>
+                    <div style={{ flex: '0 0 150px', textAlign: 'center' }}>
+                        <h3>综合得分</h3>
+                        <div style={{ fontSize: '3rem', fontWeight: 'bold', color: aiFeedback.score > 80 ? 'green' : 'orange' }}>
+                            {aiFeedback.score}
+                        </div>
+                    </div>
+                </div>
+            )}
+
         </div>
     );
 }

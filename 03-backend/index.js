@@ -72,5 +72,6 @@ app.use(express.json());
 app.use('/api/users', require('./routes/users'));
 app.use('/api/knowledge-points', require('./routes/knowledgePoints')); // 新增
 app.use('/api/audio', require('./routes/audio'));
+app.use('/api/ai', require('./routes/ai'));
 
 
