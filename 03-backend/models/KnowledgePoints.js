@@ -2,23 +2,28 @@
 const mongoose = require('mongoose');
 
 const KnowledgePointSchema = new mongoose.Schema({
-    user: { // 关联到用户
+    user: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'User' // 引用User模型
+        ref: 'User'
+    },
+    folder: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Folder',
+        default: null
     },
     title: {
         type: String,
         required: true
     },
-    content: { // 存放Markdown, LaTeX, Mermaid等原始内容
+    content: {
         type: String,
         required: true
     },
-    status: { // 学习状态： 'not_started', 'in_progress', 'mastered'
+    status: {
         type: String,
         default: 'not_started'
     },
-    reviewList: { // 是否在复习列表中
+    reviewList: {
         type: Boolean,
         default: false
     }

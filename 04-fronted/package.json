@@ -10,8 +10,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@gsap/react": "^2.1.2",
     "axios": "^1.20.0",
+    "d3-force-3d": "^3.0.6",
     "dompurify": "^3.4.17",
+    "echarts": "^6.1.0",
+    "gsap": "^3.15.1",
     "mermaid": "^12.2.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -22,7 +26,8 @@
     "react-router-dom": "^7.18.4",
     "rehype-katex": "^7.0.1",
     "remark-gfm": "^4.0.1",
-    "remark-math": "^6.0.0"
+    "remark-math": "^6.0.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

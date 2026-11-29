@@ -5,6 +5,7 @@ const UserSchema = new mongoose.Schema({
     username: { type: String, required: true, unique: true },
     email: { type: String, required: true, unique: true },
     password: { type: String, required: true },
-}, { timestamps: true }); // timestamps会自动添加createdAt和updatedAt字段
+    avatar: { type: String, default: '' },
+}, { timestamps: true });
 
 module.exports = mongoose.model('User', UserSchema);

@@ -4,6 +4,8 @@ const router = express.Router();
 const auth = require('../middleware/auth'); // 引入认证中间件
 const KnowledgePoint = require('../models/KnowledgePoints');
 const sanitizeHtml = require('sanitize-html');
+const { addKnowledgePointToStore } = require('../services/vectorStoreService');
+
 
 // 入库前清洗内容：删除 script/style 及其内容、删除 img 等 HTML 标签，只保留纯文本/Markdown
 function sanitizeContent(input) {
@@ -33,15 +35,18 @@ function sanitizeContent(input) {
 // @route   POST /api/knowledge-points
 // @desc    创建一个新的知识点
 // @access  Private (需要登录)
-router.post('/', auth, async (req, res) => { // 在这里使用auth中间件
+router.post('/', auth, async (req, res) => {
     try {
-        const { title, content } = req.body;
+        const { title, content, folder } = req.body;
         const newKp = new KnowledgePoint({
             title: sanitizeContent(title),
             content: sanitizeContent(content),
-            user: req.user.id // 从auth中间件附加的req.user中获取用户ID
+            folder: folder || null,
+            user: req.user.id
         });
+
         const kp = await newKp.save();
+        addKnowledgePointToStore(kp);
         res.json(kp);
     } catch (err) {
         console.error(err.message);
@@ -54,7 +59,14 @@ router.post('/', auth, async (req, res) => { // 在这里使用auth中间件
 // @access  Private
 router.get('/', auth, async (req, res) => {
     try {
-        const kps = await KnowledgePoint.find({ user: req.user.id }).sort({ createdAt: -1 });
+        const { folder } = req.query;
+        const query = { user: req.user.id };
+        if (folder === 'null') {
+            query.folder = null;
+        } else if (folder) {
+            query.folder = folder;
+        }
+        const kps = await KnowledgePoint.find(query).sort({ createdAt: -1 });
         res.json(kps);
     } catch (err) {
         console.error(err.message);
@@ -88,19 +100,32 @@ router.get('/:id', auth, async (req, res) => {
 // @access  Private
 router.put('/:id', auth, async (req, res) => {
     try {
-        let kp = await KnowledgePoint.findById(req.params.id);
-        if (!kp) return res.status(404).json({ msg: 'Knowledge point not found' });
+        const oldKp = await KnowledgePoint.findById(req.params.id);
+        if (!oldKp) return res.status(404).json({ msg: 'Knowledge point not found' });
         // 确保是该用户自己的知识点
-        if (kp.user.toString() !== req.user.id) {
+        if (oldKp.user.toString() !== req.user.id) {
             return res.status(401).json({ msg: 'Not authorized' });
         }
-        const { title, content, status, reviewList } = req.body;
-        kp = await KnowledgePoint.findByIdAndUpdate(
+        const { title, content, status, reviewList, folder } = req.body;
+
+        const newTitle = sanitizeContent(title);
+        const newContent = sanitizeContent(content);
+
+        const updateData = { title: newTitle, content: newContent, status, reviewList };
+        if (folder !== undefined) updateData.folder = folder || null;
+
+        const updatedKp = await KnowledgePoint.findByIdAndUpdate(
             req.params.id,
-            { $set: { title: sanitizeContent(title), content: sanitizeContent(content), status, reviewList } },
-            { new: true } // 返回更新后的文档
+            { $set: updateData },
+            { returnDocument: 'after' }
         );
-        res.json(kp);
+
+        // 内容真正变化时才重新索引（oldKp 是更新前的对象）
+        if (updatedKp.content !== oldKp.content) {
+            addKnowledgePointToStore(updatedKp);
+        }
+
+        res.json(updatedKp);
     } catch (err) {
         console.error(err.message);
         res.status(500).send('Server Error');

@@ -1,4 +1,4 @@
-// index.js
+﻿// index.js
 const User = require('./models/User');
 const bcrypt = require('bcryptjs');
 const express = require('express');
@@ -18,7 +18,7 @@ app.use(cors());
 
 // 3. 使用express.json()中间件 - 解析请求体
 // 讲解：这个中间件让我们的Express应用能够识别并处理传入的JSON格式数据（比如用户注册时POST的用户名和密码）。
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
 
 // --- 数据库连接 ---
 mongoose.connect(process.env.MONGODB_URI)
@@ -66,12 +66,12 @@ app.listen(port, () => {
 });
 
 
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
 
 // 使用路由文件
 app.use('/api/users', require('./routes/users'));
-app.use('/api/knowledge-points', require('./routes/knowledgePoints')); // 新增
+app.use('/api/knowledge-points', require('./routes/knowledgePoints'));
+app.use('/api/folders', require('./routes/Folders'));
 app.use('/api/audio', require('./routes/audio'));
 app.use('/api/ai', require('./routes/ai'));
-
-
+app.use('/api/graph', require('./routes/graph'));
