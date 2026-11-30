@@ -1,10 +1,11 @@
-﻿const express = require('express');
+﻿﻿const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth');
 const mongoose = require('mongoose');
 const Folder = require('../models/Folder');
 const KnowledgePoint = require('../models/KnowledgePoints');
 const sanitizeHtml = require('sanitize-html');
+const { handleDbError } = require('../utils/validateId');
 
 function sanitizeInput(input) {
     if (typeof input !== 'string') return input;
@@ -26,8 +27,7 @@ router.post('/', auth, async (req, res) => {
         if (err.code === 11000) {
             return res.status(400).json({ msg: '同名文件夹已存在' });
         }
-        console.error(err.message);
-        res.status(500).send('Server Error');
+        handleDbError(err, res);
     }
 });
 
@@ -63,8 +63,7 @@ router.get('/:id', auth, async (req, res) => {
         if (folder.user.toString() !== req.user.id) return res.status(401).json({ msg: 'Not authorized' });
         res.json(folder);
     } catch (err) {
-        console.error(err.message);
-        res.status(500).send('Server Error');
+        handleDbError(err, res);
     }
 });
 
@@ -91,8 +90,7 @@ router.put('/:id', auth, async (req, res) => {
         if (err.code === 11000) {
             return res.status(400).json({ msg: '同名文件夹已存在' });
         }
-        console.error(err.message);
-        res.status(500).send('Server Error');
+        handleDbError(err, res);
     }
 });
 
@@ -110,8 +108,7 @@ router.delete('/:id', auth, async (req, res) => {
         await Folder.findByIdAndDelete(req.params.id);
         res.json({ msg: 'Folder removed' });
     } catch (err) {
-        console.error(err.message);
-        res.status(500).send('Server Error');
+        handleDbError(err, res);
     }
 });
 

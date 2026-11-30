@@ -5,6 +5,7 @@ const auth = require('../middleware/auth'); // 引入认证中间件
 const KnowledgePoint = require('../models/KnowledgePoints');
 const sanitizeHtml = require('sanitize-html');
 const { addKnowledgePointToStore } = require('../services/vectorStoreService');
+const { handleDbError } = require('../utils/validateId');
 
 
 // 入库前清洗内容：删除 script/style 及其内容、删除 img 等 HTML 标签，只保留纯文本/Markdown
@@ -49,8 +50,7 @@ router.post('/', auth, async (req, res) => {
         addKnowledgePointToStore(kp);
         res.json(kp);
     } catch (err) {
-        console.error(err.message);
-        res.status(500).send('Server Error');
+        handleDbError(err, res);
     }
 });
 
@@ -69,8 +69,7 @@ router.get('/', auth, async (req, res) => {
         const kps = await KnowledgePoint.find(query).sort({ createdAt: -1 });
         res.json(kps);
     } catch (err) {
-        console.error(err.message);
-        res.status(500).send('Server Error');
+        handleDbError(err, res);
     }
 });
 
@@ -89,8 +88,7 @@ router.get('/:id', auth, async (req, res) => {
 
         res.json(kp);
     } catch (err) {
-        console.error(err.message);
-        res.status(500).send('Server Error');
+        handleDbError(err, res);
     }
 });
 
@@ -127,8 +125,7 @@ router.put('/:id', auth, async (req, res) => {
 
         res.json(updatedKp);
     } catch (err) {
-        console.error(err.message);
-        res.status(500).send('Server Error');
+        handleDbError(err, res);
     }
 });
 
@@ -145,8 +142,7 @@ router.delete('/:id', auth, async (req, res) => {
         await KnowledgePoint.findByIdAndDelete(req.params.id);
         res.json({ msg: 'Knowledge point removed' });
     } catch (err) {
-        console.error(err.message);
-        res.status(500).send('Server Error');
+        handleDbError(err, res);
     }
 });
 

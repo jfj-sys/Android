@@ -4,6 +4,7 @@ const router = express.Router();
 const auth = require('../middleware/auth');
 const ChatSession = require('../models/ChatSession');
 const { generateQuestion, gradeAnswer, answerWithRAG, answerWithRAGStream } = require('../controllers/baiduAiController');
+const { handleDbError } = require('../utils/validateId');
 
 // @route   POST /api/ai/generate-question
 // @desc    根据知识点生成题目（单选/简答）
@@ -37,7 +38,7 @@ router.get('/sessions', auth, async (req, res) => {
             .select('_id title createdAt updatedAt');
         res.json(sessions);
     } catch (err) {
-        res.status(500).json({ msg: '获取会话列表失败' });
+        handleDbError(err, res);
     }
 });
 
@@ -54,8 +55,7 @@ router.post('/sessions', auth, async (req, res) => {
         await session.save();
         res.status(201).json(session);
     } catch (err) {
-                console.error('CREATE SESSION ERROR:', err);
-        res.status(500).json({ msg: '创建会话失败', detail: err.message });
+        handleDbError(err, res);
     }
 });
 
@@ -68,7 +68,7 @@ router.get('/sessions/:id', auth, async (req, res) => {
         if (!session) return res.status(404).json({ msg: '会话不存在' });
         res.json(session);
     } catch (err) {
-        res.status(500).json({ msg: '获取会话详情失败' });
+        handleDbError(err, res);
     }
 });
 
@@ -87,7 +87,7 @@ router.put('/sessions/:id', auth, async (req, res) => {
         await session.save();
         res.json(session);
     } catch (err) {
-        res.status(500).json({ msg: '更新会话失败' });
+        handleDbError(err, res);
     }
 });
 
@@ -101,7 +101,7 @@ router.delete('/sessions/:id', auth, async (req, res) => {
         await session.deleteOne();
         res.json({ msg: '已删除' });
     } catch (err) {
-        res.status(500).json({ msg: '删除会话失败' });
+        handleDbError(err, res);
     }
 });
 
@@ -134,9 +134,8 @@ router.post('/sessions/:id/messages', auth, async (req, res) => {
         await session.save();
         res.json(session);
     } catch (err) {
-        res.status(500).json({ msg: '保存消息失败' });
+        handleDbError(err, res);
     }
 });
 
 module.exports = router;
-
